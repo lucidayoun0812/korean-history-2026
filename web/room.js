@@ -329,6 +329,50 @@
     frame(box);
   }
 
+  // ───── 최종 방: 모션그래픽 영상 자동 재생 ─────
+  function openFinale(opts = {}) {
+    roomIdx = -1; step = 0; onDone = opts.onDone;
+    close(true);
+    overlay = el(`<div class="room finale-room" role="dialog" aria-modal="true" aria-label="최종 방"></div>`);
+    overlay.innerHTML = `
+      <header class="room-top">
+        <button class="room-back" type="button">← 병풍 지도로</button>
+        <div class="room-name"><span class="chap" style="--c:#2b2622">최종 방</span><b>화첩을 덮고 대청마루로</b></div>
+      </header>
+      <main class="room-body">
+        <section class="finale-stage">
+          <div class="screen">
+            <video class="finale-video" src="video/finale.mp4" poster="video/finale-poster.jpg" playsinline controls preload="auto"></video>
+            <button type="button" class="btn ghost unmute" hidden>🔊 소리 켜기</button>
+          </div>
+          <div class="finale-text">
+            <p class="who"><b>김홍도</b><span>화첩의 주인</span></p>
+            <h2 class="greet">열두 방을 모두 지나왔구려. 그대가 완성한 역사 두루마리를 내가 받아 두겠소.</h2>
+            <p class="line">1876년 강화도 조약에서 민주화 이후까지, 흩어졌던 사건들이 이제 제자리를 찾았소. 화첩 밖 세상에서도 이 이야기를 기억해 주시오.</p>
+            <div class="intro-actions">
+              <button class="btn ghost" type="button" data-replay>▶ 다시 보기</button>
+              <button class="btn" type="button" data-map>병풍 지도로 돌아가기</button>
+            </div>
+          </div>
+        </section>
+      </main>`;
+    document.body.appendChild(overlay);
+    document.body.classList.add("in-room");
+    const v = overlay.querySelector("video"), unmute = overlay.querySelector(".unmute");
+    const play = () => {
+      v.currentTime = 0; v.muted = false;
+      const p = v.play();
+      if (p && p.catch) p.catch(() => { v.muted = true; unmute.hidden = false; v.play().catch(() => {}); }); // 소리 자동 재생이 막히면 음소거로라도 재생
+    };
+    unmute.onclick = () => { v.muted = false; unmute.hidden = true; v.play().catch(() => {}); };
+    overlay.querySelector("[data-replay]").onclick = play;
+    const back = () => { v.pause(); const cb = onDone; close(true); cb && cb(); };
+    overlay.querySelector(".room-back").onclick = back;
+    overlay.querySelector("[data-map]").onclick = back;
+    S("gate");
+    play();
+  }
+
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && overlay) close(); });
-  window.Room = { open };
+  window.Room = { open, openFinale };
 })();

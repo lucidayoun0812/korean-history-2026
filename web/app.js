@@ -77,6 +77,9 @@ function render() {
   document.getElementById("itemCount").textContent = Math.min(cleared, 11);
   const exit = document.getElementById("exitCard");
   exit.setAttribute("aria-disabled", cleared < 12 ? "true" : "false");
+  exit.classList.toggle("open", cleared >= 12);
+  exit.querySelector(".state").hidden = cleared < 12;
+  exit.setAttribute("aria-label", cleared >= 12 ? "최종 방 화첩을 덮고 대청마루로 (입장 가능)" : "최종 방 (잠김: 열두 방을 모두 통과하면 열려요)");
   renderScroll();
   requestAnimationFrame(drawRoad);
 }
@@ -168,7 +171,8 @@ window.addEventListener("resize", () => requestAnimationFrame(drawRoad));
 document.fonts?.ready.then(drawRoad);
 document.getElementById("exitCard").addEventListener("click", e => {
   e.preventDefault();
-  if (cleared < 12) say("열두 방을 모두 통과하면 마지막 문이 열려요.");
+  if (cleared < 12) return say("열두 방을 모두 통과하면 마지막 문이 열려요.");
+  window.Room.openFinale({ onDone() { document.getElementById("exitCard").focus(); } });
 });
 // 시연용 단축키: ] 다음 방 통과, [ 되돌리기
 window.addEventListener("keydown", e => {

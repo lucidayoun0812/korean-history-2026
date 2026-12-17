@@ -4,3 +4,5 @@
 !web/CREDITS.md
 .env*
 .vercel
+*.mp4
+!web/video/*.mp4
