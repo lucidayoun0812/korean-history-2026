@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>김홍도의 화첩을 탈출하라 — 한국 근현대사 방탈출</title>
+<meta name="description" content="1876년 강화도 조약부터 민주화 이후까지, 화첩 속 열두 개의 방을 지나며 근현대사 두루마리를 완성하는 방탈출 웹앱">
+<!-- Open Graph: 배포 후 og:image / og:url 은 절대 주소로 바꿔 주세요 -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="김홍도의 화첩을 탈출하라">
+<meta property="og:description" content="화첩 속 열두 개의 방을 지나 근현대사 두루마리를 완성하세요. 1876 강화도 조약부터 민주화 이후까지.">
+<meta property="og:image" content="img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Brush+Script&family=Nanum+Myeongjo:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .33  0 0 0 0 .2  0 0 0 .09 0"/></filter>
+    <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+    <linearGradient id="ribbonGold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e7c47e"/><stop offset=".5" stop-color="#c9964a"/><stop offset="1" stop-color="#9c6b2e"/>
+    </linearGradient>
+    <symbol id="cloud" viewBox="0 0 120 60"><path d="M10 45c-8 0-8-14 2-14 0-12 18-16 24-6 4-12 24-14 28 0 8-8 24-4 22 8 10-2 16 12 4 12H10z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M30 38c4-6 12-6 14 0M62 36c4-6 12-6 14 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<div class="sheet">
+  <svg class="paper-noise" aria-hidden="true"><rect width="100%" height="100%" filter="url(#paper)"/></svg>
+  <div class="map-lines" aria-hidden="true"></div>
+
+  <!-- 모서리 장식 -->
+  <svg class="corner tl" aria-hidden="true"><use href="#cloud"/></svg>
+  <svg class="corner tr" aria-hidden="true"><use href="#cloud"/></svg>
+  <svg class="corner bl" aria-hidden="true"><use href="#cloud"/></svg>
+  <svg class="corner br" aria-hidden="true"><use href="#cloud"/></svg>
+
+  <header class="hero">
+    <figure class="hero-art left">
+      <img src="img/hero-danopungjeong.webp" alt="신윤복 「단오풍정」 부분. 단옷날 그네 뛰고 머리 감는 여인들">
+    </figure>
+
+    <div class="hero-title">
+      <p class="eyebrow">한국 근현대사 방탈출 · 화첩 연표</p>
+      <h1><span class="small">김홍도의 화첩을</span><span class="big">탈출하라</span></h1>
+      <p class="ribbon-sub"><span>1876 강화도 조약에서 민주화 이후까지 — 열두 개의 방을 지나는 여정</span></p>
+    </div>
+
+    <figure class="hero-art right tiger">
+      <img src="img/char-tiger.webp" alt="민화 「까치호랑이」 속 호랑이. 둥근 눈의 호랑이가 소나무 아래 앉아 있다">
+      <figcaption>문지기 호랑이</figcaption>
+    </figure>
+  </header>
+
+  <section class="guide">
+    <img class="magpie" src="img/char-magpie.webp" alt="민화 속 까치 '까순이'">
+    <div class="bubble">
+      <b>까순이</b>
+      <p>까악! 화첩 속 그림이 뒤죽박죽 섞여 버렸어요. 열두 방의 사건을 <em>제자리</em>에 돌려놓아야 화첩 밖으로 나갈 수 있답니다.</p>
+    </div>
+    <div class="progress" aria-live="polite">
+      <span class="seal">通</span>
+      <div><b id="progressText">0 / 12 방</b><small>두루마리 완성도</small></div>
+    </div>
+  </section>
+
+  <main class="timeline" id="timeline">
+    <svg class="road" id="road" aria-hidden="true"></svg>
+    <ol class="stations" id="stations"></ol>
+  </main>
+
+  <section class="finale">
+    <figure class="finale-tiger">
+      <img src="img/chaekgado.webp" alt="민화 「책가도」. 책과 문방구, 꽃병이 쌓인 책장">
+      <figcaption>열쇠 유물 보관함 <b id="itemCount">0</b>/11</figcaption>
+    </figure>
+    <a class="exit-card" id="exitCard" href="#" aria-disabled="true">
+      <img src="img/exit-seohwagamsang.webp" alt="김홍도 「서화감상」. 선비들이 둘러서서 그림을 펼쳐 보고 있다">
+      <div>
+        <span class="exit-tag">최종 방</span>
+        <h2>화첩을 덮고 대청마루로</h2>
+        <p>다섯 장의 이름과 열두 사건을 두루마리에 순서대로 놓으면 마지막 문이 열립니다.</p>
+      </div>
+    </a>
+  </section>
+
+  <footer class="credits">
+    그림: 김홍도 「단원풍속도첩」, 신윤복 「혜원전신첩」, 조선 민화(까치호랑이·책가도·연화도·십장생) — 모두 퍼블릭 도메인, 위키미디어 공용(Wikimedia Commons).
+    <br>배경음악: Kevin MacLeod (incompetech.com) 「Crusade」「Five Armies」 외 10곡 — Creative Commons 저작자표시 4.0(CC BY 4.0). 효과음은 직접 합성.
+    <a href="CREDITS.md">출처 자세히</a>
+  </footer>
+</div>
+
+<details class="scroll-dock" id="scrollDock">
+  <summary><span class="rod-end"></span>역사 두루마리 펼치기<span class="rod-end"></span></summary>
+  <div class="scroll-track" id="scrollTrack"></div>
+</details>
+
+<div class="toast" id="toast" role="status"></div>
+<script src="data/rooms.js"></script>
+<script src="app.js"></script>
+<script src="sound.js"></script>
+<script src="room.js"></script>
+</body>
+</html>
