@@ -1,0 +1,12 @@
+{
+  "name": "김홍도의 화첩을 탈출하라",
+  "short_name": "화첩 탈출",
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F3EAD7",
+  "theme_color": "#2F5D7C"
+}
