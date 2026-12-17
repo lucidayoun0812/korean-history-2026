@@ -36,8 +36,15 @@ const ROOMS = [
 ];
 
 const STORE = "hwacheop.progress";
-// 처음엔 1번 방만 열림. 방을 통과할 때마다 1씩 늘어남.
-let cleared = Number(localStorage.getItem(STORE) ?? 0);
+// 방마다 '통과(通)' 화면까지 실제로 간 기록. 숫자만 바꿔서는 방이 열리지 않게,
+// 1번 방부터 차례로 통과한 방의 개수만 진행도로 인정합니다.
+const PASSED = "hwacheop.passed";
+const passed = new Set((() => { try { return JSON.parse(localStorage.getItem(PASSED) || "[]"); } catch { return []; } })());
+const countCleared = () => { let n = 0; while (n < 12 && passed.has(n + 1)) n++; return n; };
+let cleared = countCleared();
+const allCleared = () => countCleared() === 12; // 12번 「평화의 광장」까지 모두 통과
+function savePassed() { localStorage.setItem(PASSED, JSON.stringify([...passed].sort((a, b) => a - b))); localStorage.setItem(STORE, cleared); }
+savePassed(); // 예전 방식(숫자만 저장)으로 남은 값은 이 기록으로 덮어씀
 window.ROOMS = ROOMS;
 window.CHAPTERS = CHAPTERS;
 
@@ -76,21 +83,23 @@ function render() {
   document.getElementById("progressText").textContent = `${cleared} / 12 방`;
   document.getElementById("itemCount").textContent = Math.min(cleared, 11);
   const exit = document.getElementById("exitCard");
-  exit.setAttribute("aria-disabled", cleared < 12 ? "true" : "false");
-  exit.classList.toggle("open", cleared >= 12);
-  exit.querySelector(".state").hidden = cleared < 12;
-  exit.setAttribute("aria-label", cleared >= 12 ? "최종 방 화첩을 덮고 대청마루로 (입장 가능)" : "최종 방 (잠김: 열두 방을 모두 통과하면 열려요)");
+  const finaleOpen = allCleared();
+  exit.setAttribute("aria-disabled", finaleOpen ? "false" : "true");
+  exit.classList.toggle("open", finaleOpen);
+  exit.querySelector(".state").hidden = !finaleOpen;
+  exit.setAttribute("aria-label", finaleOpen ? "최종 방 화첩을 덮고 대청마루로 (입장 가능)" : "최종 방 (잠김: 열두 방을 모두 통과하면 열려요)");
   renderScroll();
   requestAnimationFrame(drawRoad);
 }
+
+function markPassed(i) { passed.add(i + 1); cleared = countCleared(); savePassed(); }
 
 function enter(i, state) {
   if (state === "locked") return say(`앞 방(${i}번)을 먼저 풀어야 이 문이 열려요.`);
   window.Room.open(i, {
     onDone(passed) {
       if (passed && i === cleared) {
-        cleared++;
-        localStorage.setItem(STORE, cleared);
+        markPassed(i);
         say(cleared < 12 ? `${cleared + 1}번 방의 문이 열렸어요!` : "열두 방을 모두 지났어요! 최종 방의 문이 열렸어요.");
       }
       render();
@@ -171,12 +180,14 @@ window.addEventListener("resize", () => requestAnimationFrame(drawRoad));
 document.fonts?.ready.then(drawRoad);
 document.getElementById("exitCard").addEventListener("click", e => {
   e.preventDefault();
-  if (cleared < 12) return say("열두 방을 모두 통과하면 마지막 문이 열려요.");
+  if (!allCleared()) return say(`열두 방을 모두 통과해야 마지막 문이 열려요. (지금 ${countCleared()} / 12 방)`);
   window.Room.openFinale({ onDone() { document.getElementById("exitCard").focus(); } });
 });
-// 시연용 단축키: ] 다음 방 통과, [ 되돌리기
-window.addEventListener("keydown", e => {
-  if (e.key === "]" && cleared < 12) { cleared++; localStorage.setItem(STORE, cleared); render(); }
-  if (e.key === "[" && cleared > 0) { cleared--; localStorage.setItem(STORE, cleared); render(); }
-});
+// 시연용 단축키(주소 끝에 ?demo 를 붙였을 때만): ] 다음 방 통과, [ 되돌리기
+if (new URLSearchParams(location.search).has("demo")) {
+  window.addEventListener("keydown", e => {
+    if (e.key === "]" && cleared < 12) { markPassed(cleared); render(); }
+    if (e.key === "[" && cleared > 0) { passed.delete(cleared); cleared = countCleared(); savePassed(); render(); }
+  });
+}
 render();
