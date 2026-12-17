@@ -602,3 +602,13 @@ body.in-room { overflow: hidden; }
 .finale-stage .unmute { position: absolute; top: 12px; right: 12px; }
 .finale-text .greet { font-size: clamp(22px, 2.2vw, 30px); }
 @media (max-width: 860px) { .finale-stage { grid-template-columns: 1fr; } }
+.finale-stage .big-play {
+  position: absolute; inset: 0; margin: auto; width: max-content; height: max-content; z-index: 2;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 22px 34px; border: 3px solid var(--hanji); border-radius: 14px; cursor: pointer;
+  background: rgba(43,38,34,.72); color: #fff; font-family: var(--title);
+}
+.finale-stage .big-play[hidden] { display: none; }
+.finale-stage .big-play span { font-size: 48px; line-height: 1; }
+.finale-stage .big-play b { font-size: 20px; }
+.finale-stage .big-play:hover { background: rgba(43,38,34,.88); }

@@ -342,7 +342,10 @@
       <main class="room-body">
         <section class="finale-stage">
           <div class="screen">
-            <video class="finale-video" src="video/finale.mp4" poster="video/finale-poster.jpg" playsinline controls preload="auto"></video>
+            <video class="finale-video" poster="video/finale-poster.jpg" autoplay playsinline webkit-playsinline controls preload="auto">
+              <source src="video/finale.mp4" type="video/mp4">
+            </video>
+            <button type="button" class="big-play" hidden aria-label="영상 재생"><span>▶</span><b>영상 보기</b></button>
             <button type="button" class="btn ghost unmute" hidden>🔊 소리 켜기</button>
           </div>
           <div class="finale-text">
@@ -358,14 +361,32 @@
       </main>`;
     document.body.appendChild(overlay);
     document.body.classList.add("in-room");
-    const v = overlay.querySelector("video"), unmute = overlay.querySelector(".unmute");
-    const play = () => {
-      v.currentTime = 0; v.muted = false;
-      const p = v.play();
-      if (p && p.catch) p.catch(() => { v.muted = true; unmute.hidden = false; v.play().catch(() => {}); }); // 소리 자동 재생이 막히면 음소거로라도 재생
+    const v = overlay.querySelector("video"), unmute = overlay.querySelector(".unmute"), big = overlay.querySelector(".big-play");
+    let userPaused = false;
+    // 영상을 처음으로 되돌리기: 아직 불러오기 전이면 건드리지 않음(사파리 등에서 오류로 재생이 멈추는 것 방지)
+    const rewind = () => { try { if (v.readyState > 0 && v.currentTime > 0) v.currentTime = 0; } catch (e) {} };
+    const tryPlay = () => { try { const p = v.play(); return p && p.then ? p : Promise.resolve(); } catch (e) { return Promise.reject(e); } };
+    // ① 소리와 함께 → ② 막히면 음소거로 → ③ 그래도 막히면 가운데 큰 재생 버튼
+    const play = (fromTap) => {
+      userPaused = false; rewind(); v.muted = false; big.hidden = true;
+      return tryPlay().catch(() => {
+        if (fromTap) throw 0;
+        v.muted = true; unmute.hidden = false;
+        return tryPlay();
+      }).catch(() => { v.muted = false; unmute.hidden = true; big.hidden = false; });
     };
-    unmute.onclick = () => { v.muted = false; unmute.hidden = true; v.play().catch(() => {}); };
-    overlay.querySelector("[data-replay]").onclick = play;
+    big.onclick = () => play(true);
+    unmute.onclick = () => { v.muted = false; unmute.hidden = true; tryPlay().catch(() => { big.hidden = false; }); };
+    // 큰 재생 버튼은 영상의 실제 상태를 따라감: 멈춰 있으면 보이고, 재생 중이면 숨김
+    const sync = () => { big.hidden = !v.paused; };
+    v.addEventListener("playing", sync);
+    v.addEventListener("pause", () => { if (!v.ended) userPaused = true; sync(); });
+    setTimeout(() => { if (overlay && overlay.contains(v)) sync(); }, 1500);
+    v.addEventListener("ended", () => { big.querySelector("b").textContent = "다시 보기"; big.hidden = false; });
+    // 불러오기가 늦게 끝나는 브라우저: 준비되면 한 번 더 재생 시도
+    v.addEventListener("canplay", () => { if (v.paused && !v.ended && !userPaused && overlay && overlay.contains(v)) play(); }, { once: true });
+    v.addEventListener("error", () => { big.hidden = false; }, true);
+    overlay.querySelector("[data-replay]").onclick = () => play(true);
     const back = () => { v.pause(); const cb = onDone; close(true); cb && cb(); };
     overlay.querySelector(".room-back").onclick = back;
     overlay.querySelector("[data-map]").onclick = back;
